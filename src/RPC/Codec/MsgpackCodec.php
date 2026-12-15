@@ -45,16 +45,22 @@ final class MsgpackCodec implements CodecInterface
         $this->initPacker();
     }
 
+    /**
+     * @psalm-suppress DeprecatedConstant Reason: the codec is deprecated together with its frame flag
+     */
+    #[\Override]
     public function getIndex(): int
     {
         return Frame::CODEC_MSGPACK;
     }
 
+    #[\Override]
     public function encode(mixed $payload): string
     {
         return ($this->pack)($payload);
     }
 
+    #[\Override]
     public function decode(string $payload, mixed $options = null): mixed
     {
         return ($this->unpack)($payload, $options);
@@ -69,9 +75,9 @@ final class MsgpackCodec implements CodecInterface
     {
         // Is native extension supported
         if (\function_exists('msgpack_pack') && \function_exists('msgpack_unpack')) {
-            $this->pack = static fn($payload): string => msgpack_pack($payload);
+            $this->pack = static fn(mixed $payload): string => msgpack_pack($payload);
 
-            $this->unpack = static function (string $payload, $options = null) {
+            $this->unpack = static function (string $payload, mixed $options = null): mixed {
                 if ($options !== null) {
                     return msgpack_unpack($payload, $options);
                 }
@@ -86,7 +92,7 @@ final class MsgpackCodec implements CodecInterface
         if (\class_exists(MessagePack::class)) {
             $this->pack = static fn(mixed $payload): string => MessagePack::pack($payload);
 
-            $this->unpack = static fn(string $payload, $options = null): mixed => MessagePack::unpack($payload, $options);
+            $this->unpack = static fn(string $payload, mixed $options = null): mixed => MessagePack::unpack($payload, $options);
 
             return;
         }
