@@ -117,6 +117,7 @@ class MultiRPC extends AbstractRPC implements AsyncRPCInterface
         int $asyncBufferThreshold = self::DEFAULT_BUFFER_THRESHOLD,
         CodecInterface $codec = new JsonCodec(),
     ): self {
+        /** @psalm-suppress RedundantConditionGivenDocblockType Reason: guards callers that ignore the docblock type */
         \assert($count > 0);
         $count = $count - \count(self::$freeRelays) - \count(self::$occupiedRelays);
         $relays = [];
@@ -340,7 +341,6 @@ class MultiRPC extends AbstractRPC implements AsyncRPCInterface
     {
         if (\count(self::$freeRelays) > 0) {
             // Return the last entry on self::$freeRelays so that further code can use unset() instead of array_splice (index handling)
-            /** @psalm-return int */
             return \array_key_last(self::$freeRelays);
         }
 
@@ -388,7 +388,10 @@ class MultiRPC extends AbstractRPC implements AsyncRPCInterface
         $this->checkAllOccupiedRelaysStillConnected();
 
         // Return the last entry on self::$freeRelays so that further code can use unset() instead of array_splice (index handling)
-        return \array_key_last(self::$freeRelays);
+        /** @var int $key The loop above exits only with a free relay, and the connection check only adds more */
+        $key = \array_key_last(self::$freeRelays);
+
+        return $key;
     }
 
     /**

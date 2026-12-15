@@ -20,8 +20,6 @@ use Spiral\Goridge\Exception\TransportException;
  * [ flag       ][ message length, unsigned int 64bits, LittleEndian ]
  *
  * @psalm-type PortType = int<0, max>|null
- *
- * @psalm-suppress DeprecatedInterface
  */
 class SocketRelay extends Relay implements \Stringable, ConnectedRelayInterface
 {

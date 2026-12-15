@@ -137,8 +137,8 @@ final class Frame
         $options = $unpacked === false ? [] : \array_values($unpacked);
 
         $frame = new self(\substr($body, $header[1] * 4), $options, $header[0]);
-        $frame->byte10 = $header[3] ?? 0;
-        $frame->byte11 = $header[4] ?? 0;
+        $frame->byte10 = $header[3];
+        $frame->byte11 = $header[4];
 
         return $frame;
     }

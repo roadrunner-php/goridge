@@ -27,8 +27,8 @@ final class ProtobufCodec implements CodecInterface
     }
 
     /**
-     * @psalm-suppress MixedInferredReturnType
-     * @psalm-suppress MixedReturnStatement
+     * @psalm-suppress MixedReturnStatement Reason: any other payload must already be a serialized string,
+     *                  the return type rejects the rest
      */
     #[\Override]
     public function encode(mixed $payload): string
