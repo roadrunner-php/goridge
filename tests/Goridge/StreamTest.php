@@ -28,6 +28,7 @@ final class StreamTest
         yield 'input is not a resource' => ['php://stdin', STDOUT, 'Expected a valid input resource stream'];
         yield 'input is write-only' => [fopen('php://output', 'wb'), STDOUT, 'Input resource stream must be readable'];
         yield 'output is closed' => [STDIN, $closed, 'Expected a valid output resource stream'];
+        yield 'output is not a stream' => [STDIN, stream_context_create(), 'Expected a valid output resource stream'];
         yield 'output is read-only' => [STDIN, fopen(__FILE__, 'rb'), 'Output resource stream must be writable'];
     }
 
@@ -43,6 +44,48 @@ final class StreamTest
         fseek($resource, 0);
 
         Assert::equals($relay->waitFrame(), $in);
+    }
+
+    public function testReadsFromStreamOpenedInPlainReadMode(): void
+    {
+        $frame = new Frame('hello', [1, 2], Frame::CODEC_RAW);
+        $stream = fopen('data://application/octet-stream;base64,' . base64_encode(Frame::packFrame($frame)), 'r');
+
+        $relay = new StreamRelay($stream, STDOUT);
+
+        Assert::equals($relay->waitFrame(), $frame);
+    }
+
+    public function testCollectsPayloadFromSeveralReads(): void
+    {
+        $packed = Frame::packFrame(new Frame('payload'));
+        $stream = FailingStream::open([substr($packed, 0, 12), 'pay', 'load']);
+        $relay = new StreamRelay($stream, $stream);
+
+        Assert::same($relay->waitFrame()->payload, 'payload');
+    }
+
+    public function testReadFailureDoesNotReportEarlierError(): never
+    {
+        $stream = FailingStream::open([false]);
+        $relay = new StreamRelay($stream, $stream);
+        @trigger_error('earlier error', E_USER_WARNING);
+
+        Expect::exception(HeaderException::class)->withMessage('Unable to read frame header: Unknown Error');
+
+        $relay->waitFrame();
+    }
+
+    public function testWriteFailureDoesNotReportEarlierError(): never
+    {
+        $stream = FailingStream::open();
+        $relay = new StreamRelay($stream, $stream);
+        @trigger_error('earlier error', E_USER_WARNING);
+
+        Expect::exception(TransportException::class)
+            ->withMessage('An error occurred while write payload to the stream: Unknown Error');
+
+        $relay->send(new Frame('hello'));
     }
 
     public function testMessagePassingBetweenPeers(): void

@@ -9,8 +9,10 @@ use Spiral\Goridge\Exception\RelayException;
 use Spiral\Goridge\Frame;
 use Spiral\Goridge\SocketRelay;
 use Spiral\Goridge\SocketType;
+use Spiral\Goridge\Tests\Stub\SocketPeer;
 use Testo\Assert;
 use Testo\Codecov\Covers;
+use Testo\Core\Exception\SkipTest;
 use Testo\Data\DataSet;
 use Testo\Expect;
 use Testo\Lifecycle\AfterTest;
@@ -70,6 +72,57 @@ final class SocketRelayTest
             ->withPrevious(RelayException::class);
 
         $relay->connect(1, 1);
+    }
+
+    public function testWaitFrameConnectsFirst(): never
+    {
+        $path = sys_get_temp_dir() . '/goridge-missing-' . bin2hex(random_bytes(4)) . '.sock';
+        $relay = new SocketRelay($path, type: SocketType::UNIX);
+
+        Expect::exception(RelayException::class)->withMessage("Unable to establish connection unix://{$path}");
+
+        $relay->waitFrame();
+    }
+
+    public function testWaitsAfterEveryFailedAttempt(): void
+    {
+        $path = sys_get_temp_dir() . '/goridge-missing-' . bin2hex(random_bytes(4)) . '.sock';
+        $relay = new SocketRelay($path, type: SocketType::UNIX);
+
+        $start = hrtime(true);
+        try {
+            $relay->connect(1, 100_000);
+        } catch (RelayException) {
+        }
+        $milliseconds = intdiv(hrtime(true) - $start, 1_000_000);
+
+        # The first attempt and one retry, 100 ms each. Only the lower bound: a slow machine can take longer.
+        Assert::int($milliseconds)->greaterThan(150);
+    }
+
+    public function testConnectReportsSuccess(): void
+    {
+        $peer = new SocketPeer();
+
+        Assert::true($peer->relay->connect());
+        Assert::true($peer->relay->isConnected());
+    }
+
+    public function testConnectsToUnixSocket(): void
+    {
+        if (PHP_OS_FAMILY === 'Windows') {
+            throw new SkipTest('stream_socket_server() has no unix transport on Windows');
+        }
+
+        $path = sys_get_temp_dir() . '/goridge-' . bin2hex(random_bytes(4)) . '.sock';
+        $this->server = stream_socket_server("unix://{$path}");
+        $relay = new SocketRelay($path, type: SocketType::UNIX);
+
+        try {
+            Assert::true($relay->connect());
+        } finally {
+            unlink($path);
+        }
     }
 
     public function testConnectIsIdempotent(): void
