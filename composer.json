@@ -66,7 +66,6 @@
         "llm/skills": "^1.14",
         "roxblnfk/unpoly": "^1.8",
         "rybakit/msgpack": "^0.7",
-        "spiral/code-style": "^2.3.1",
         "testo/testo": "^0.10.55"
     },
     "replace": {
@@ -91,8 +90,8 @@
         "test-cover": "testo --coverage",
         "test-static": "psalm -c vendor-bin/psalm/psalm.xml --no-cache",
         "test-mutations": "infection",
-        "cs:diff": "php-cs-fixer fix --dry-run -v --diff",
-        "cs:fix": "php-cs-fixer fix -v",
+        "cs:diff": "php-cs-fixer fix --dry-run -v --diff --config=vendor-bin/code-style/.php-cs-fixer.dist.php",
+        "cs:fix": "php-cs-fixer fix -v --config=vendor-bin/code-style/.php-cs-fixer.dist.php",
         "psalm": "psalm -c vendor-bin/psalm/psalm.xml",
         "psalm:baseline": "psalm -c vendor-bin/psalm/psalm.xml --set-baseline=vendor-bin/psalm/psalm-baseline.xml",
         "psalm:ci": "psalm -c vendor-bin/psalm/psalm.xml --output-format=github --shepherd --show-info=false --stats --threads=4"
