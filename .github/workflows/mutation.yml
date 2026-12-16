@@ -56,7 +56,7 @@ jobs:
 
       - name: Run Infection on the changed lines
         if: github.event_name == 'pull_request'
-        run: composer infect:ci
+        run: composer infect:ci-diff
 
       - name: Run Infection on the whole codebase
         if: github.event_name == 'push'
