@@ -780,7 +780,8 @@ abstract class MultiRPC
     #[Test]
     public function testChecksIfResponseIsNotReceivedYet(): void
     {
-        $id = $this->rpc->callAsync('Service.Ping', 'ping');
+        // Answers after 100ms; a ping could be answered before the check
+        $id = $this->rpc->callAsync('Service.SleepEcho', 'Hello');
         \Testo\Assert::false($this->rpc->hasResponse($id));
     }
 
@@ -792,7 +793,8 @@ abstract class MultiRPC
         $this->forceFlushRpc();
         $ids[] = $this->rpc->callAsync('Service.Ping', 'ping');
         usleep(100 * 1000);
-        $ids[] = $this->rpc->callAsync('Service.Ping', 'ping');
+        // Answers after 100ms; a ping could be answered before the check
+        $ids[] = $this->rpc->callAsync('Service.SleepEcho', 'Hello');
         $responses = $this->rpc->hasResponses($ids);
         \Testo\Assert::contains($responses, $ids[0]);
         \Testo\Assert::contains($responses, $ids[1]);
@@ -802,7 +804,8 @@ abstract class MultiRPC
     #[Test]
     public function testHasResponsesReturnsEmptyArrayWhenNoResponses(): void
     {
-        $id = $this->rpc->callAsync('Service.Ping', 'ping');
+        // Answers after 100ms; a ping could be answered before the check
+        $id = $this->rpc->callAsync('Service.SleepEcho', 'Hello');
         \Testo\Assert::blank($this->rpc->hasResponses([$id]));
     }
 
