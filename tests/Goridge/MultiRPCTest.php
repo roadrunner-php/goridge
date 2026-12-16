@@ -255,11 +255,6 @@ final class MultiRPCTest
         Assert::true($rpc->hasResponse($relay->sent[0]->options[0] + 1));
     }
 
-    private static function pool(string $property): array
-    {
-        return (new \ReflectionProperty(GoridgeMultiRPC::class, $property))->getValue();
-    }
-
     /**
      * The relay pool is static and shared with the server-backed MultiRPC tests.
      */
@@ -270,5 +265,10 @@ final class MultiRPCTest
         foreach (['freeRelays', 'occupiedRelays', 'seqToRelayMap', 'asyncResponseBuffer'] as $property) {
             (new \ReflectionProperty(GoridgeMultiRPC::class, $property))->setValue(null, []);
         }
+    }
+
+    private static function pool(string $property): array
+    {
+        return (new \ReflectionProperty(GoridgeMultiRPC::class, $property))->getValue();
     }
 }
