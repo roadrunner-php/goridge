@@ -1,6 +1,18 @@
 CHANGELOG
 =========
 
+## [4.6.1](https://github.com/roadrunner-php/goridge/compare/4.6.0...4.6.1) (2026-12-16)
+
+
+### Documentation
+
+* add the Codecov badge ([#59](https://github.com/roadrunner-php/goridge/issues/59)) ([e53b151](https://github.com/roadrunner-php/goridge/commit/e53b151bf347d9250ef5bfccba14713c7320e669))
+
+
+### Code Refactoring
+
+* move Psalm to vendor-bin and upgrade to Psalm 7 ([#54](https://github.com/roadrunner-php/goridge/issues/54)) ([9067f6b](https://github.com/roadrunner-php/goridge/commit/9067f6b23f2d94ff72d41ce2525a1e411af14bd6))
+
 ## [4.6.0](https://github.com/roadrunner-php/goridge/compare/4.5.0...4.6.0) (2026-10-19)
 
 
