@@ -13,6 +13,7 @@
         "pipes",
         "protobuf"
     ],
+    "homepage": "https://roadrunner.dev/",
     "license": "MIT",
     "authors": [
         {
@@ -40,12 +41,11 @@
             "homepage": "https://github.com/roadrunner-server/roadrunner/graphs/contributors"
         }
     ],
-    "homepage": "https://roadrunner.dev/",
     "support": {
-        "docs": "https://docs.roadrunner.dev/docs/php-worker/rpc",
         "issues": "https://github.com/roadrunner-server/roadrunner/issues",
         "source": "https://github.com/roadrunner-php/goridge",
-        "chat": "https://discord.gg/V6EK4he"
+        "docs": "https://docs.roadrunner.dev/docs/php-worker/rpc",
+        "chat": "https://discord.gg/spiralphp"
     },
     "funding": [
         {
