@@ -7,6 +7,9 @@ on:  # yamllint disable-line rule:truthy
   push:
     branches: [4.x]
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -18,7 +21,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
+        with:
+          # Infection diffs a pull request against its base commit, which a shallow clone does not have.
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -31,17 +38,15 @@ jobs:
           ini-values: memory_limit=-1, log_errors=Off
 
       - name: Install Composer dependencies
-        uses: ramsey/composer-install@v3
+        uses: ramsey/composer-install@v4
         with:
           dependency-versions: highest
 
-      # The Infection phar is unusable with Testo: its bundled adapter calls the
-      # unscoped \Infection\StreamWrapper\IncludeInterceptor. Infection requires
-      # PHP 8.3+, so it is installed here instead of in require-dev.
+      # Infection needs PHP 8.3+ while the package supports 8.2, so it lives in vendor-bin/infection
+      # (bamarni/composer-bin-plugin), not in the root require-dev. Not the Phar: it ships IncludeInterceptor under
+      # the `Infected\` prefix, while testo/bridge-infection calls the original name, so every mutant fails.
       - name: Install Infection
-        run: |
-          composer config allow-plugins.infection/extension-installer true
-          composer require --dev --no-interaction --no-progress -W infection/infection testo/bridge-infection
+        run: composer bin infection install --no-interaction --no-progress
 
       - name: Build test server
         run: docker build --tag test-server:local -f ./tests/test-server/Dockerfile ./tests/test-server
@@ -49,10 +54,15 @@ jobs:
       - name: Run test server
         run: docker run --name test-server --rm -d -p "7079:7079/tcp" test-server:local
 
-      - name: Run Infection
-        run: vendor/bin/infection --threads=max --logger-github --show-mutations=0 --no-progress --min-msi=90 --min-covered-msi=90
+      - name: Run Infection on the changed lines
+        if: github.event_name == 'pull_request'
+        run: composer infect:ci-diff
+
+      - name: Run Infection on the whole codebase
+        if: github.event_name == 'push'
+        run: composer infect:ci
         env:
-          STRYKER_DASHBOARD_API_KEY: ${{ github.event_name == 'push' && secrets.STRYKER_DASHBOARD_API_KEY || '' }}
+          STRYKER_DASHBOARD_API_KEY: ${{ secrets.STRYKER_DASHBOARD_API_KEY }}
 
       - name: Upload Infection log
         if: always()
