@@ -136,7 +136,9 @@ final class MultiRPCTest
 
     public function testCreateOnlyAddsMissingRelays(): void
     {
-        $rpc = new GoridgeMultiRPC([SocketPeer::connected()->relay, SocketPeer::connected()->relay]);
+        $idle = SocketPeer::connected();
+        $busy = SocketPeer::connected();
+        $rpc = new GoridgeMultiRPC([$idle->relay, $busy->relay]);
         $rpc->callIgnoreResponse('Service.Echo', 'busy');
 
         GoridgeMultiRPC::create('tcp://127.0.0.1:6001', 4);

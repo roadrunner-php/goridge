@@ -11,7 +11,8 @@ use Spiral\Goridge\StreamRelay;
 /**
  * The other end of a real {@see SocketRelay}, driven by the test: a response arrives exactly when the test sends it.
  *
- * The listening socket stays open, so the relay can reconnect.
+ * The listening socket stays open, so the relay can reconnect. Keep the peer in a variable: both its sockets close
+ * with it, and the relay loses the connection.
  */
 final class SocketPeer
 {

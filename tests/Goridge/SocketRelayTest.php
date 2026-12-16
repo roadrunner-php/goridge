@@ -102,10 +102,10 @@ final class SocketRelayTest
 
     public function testConnectReportsSuccess(): void
     {
-        $relay = (new SocketPeer())->relay;
+        $peer = new SocketPeer();
 
-        Assert::true($relay->connect());
-        Assert::true($relay->isConnected());
+        Assert::true($peer->relay->connect());
+        Assert::true($peer->relay->isConnected());
     }
 
     public function testConnectsToUnixSocket(): void

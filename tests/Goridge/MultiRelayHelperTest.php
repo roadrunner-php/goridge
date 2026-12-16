@@ -71,7 +71,9 @@ final class MultiRelayHelperTest
 
     public function testFindsNothingWhenConnectedSocketRelayIsIdle(): void
     {
-        Assert::false(MultiRelayHelper::findRelayWithMessage([SocketPeer::connected()->relay]));
+        $peer = SocketPeer::connected();
+
+        Assert::false(MultiRelayHelper::findRelayWithMessage([$peer->relay]));
     }
 
     public function testCheckConnectedReconnectsDisconnectedRelays(): void
