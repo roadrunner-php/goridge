@@ -8,6 +8,7 @@ use Spiral\Goridge\SocketRelay;
 use Spiral\Goridge\StreamRelay;
 use Spiral\Goridge\Tests\MultiRPC;
 use Spiral\Goridge\Tests\Stub\FakeRelay;
+use Spiral\Goridge\Tests\Stub\SocketPeer;
 use Testo\Assert;
 use Testo\Test;
 
@@ -53,6 +54,35 @@ final class MultiRelayHelperTest
         $relays = [new SocketRelay('127.0.0.1', 6001), new SocketRelay('127.0.0.1', 6002)];
 
         Assert::false(MultiRelayHelper::findRelayWithMessage($relays));
+    }
+
+    public function testSkipsDisconnectedSocketRelays(): void
+    {
+        $peer = SocketPeer::connected();
+        $peer->send(new Frame('pending'));
+
+        $found = MultiRelayHelper::findRelayWithMessage([
+            'disconnected' => new SocketRelay('127.0.0.1', 6001),
+            'ready' => $peer->relay,
+        ]);
+
+        Assert::same($found, ['ready']);
+    }
+
+    public function testFindsNothingWhenConnectedSocketRelayIsIdle(): void
+    {
+        Assert::false(MultiRelayHelper::findRelayWithMessage([SocketPeer::connected()->relay]));
+    }
+
+    public function testCheckConnectedReconnectsDisconnectedRelays(): void
+    {
+        $connected = SocketPeer::connected();
+        $disconnected = new SocketPeer();
+
+        $keys = MultiRelayHelper::checkConnected(['a' => $connected->relay, 'b' => $disconnected->relay]);
+
+        Assert::same($keys, ['b']);
+        Assert::true($disconnected->relay->isConnected());
     }
 
     public function testFindsNothingForUnsupportedRelays(): void

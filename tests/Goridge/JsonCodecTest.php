@@ -36,6 +36,27 @@ final class JsonCodecTest
         Assert::same($decoded, ['id' => '12345678901234567890']);
     }
 
+    public function testDecodeUsesNoFlagsByDefault(): void
+    {
+        $decoded = (new JsonCodec())->decode('{"id":12345678901234567890}');
+
+        Assert::same($decoded, ['id' => 12345678901234567890.0]);
+    }
+
+    public function testDecodesUpTo511NestedArrays(): void
+    {
+        $decoded = (new JsonCodec())->decode(\str_repeat('[', 511) . \str_repeat(']', 511));
+
+        Assert::count($decoded, 1);
+    }
+
+    public function testDecodeRejectsDeeperNesting(): never
+    {
+        Expect::exception(CodecException::class)->withMessage('Json decode: Maximum stack depth exceeded');
+
+        (new JsonCodec())->decode(\str_repeat('[', 512) . \str_repeat(']', 512));
+    }
+
     public function testEncodeFailure(): never
     {
         Expect::exception(CodecException::class)->withMessageContaining('Json encode: ');

@@ -49,6 +49,17 @@ final class RPCTest
         Assert::string($relay->sent[0]->payload)->startsWith('Service.Echo');
     }
 
+    public function testServicePrefixKeepsOriginalInstance(): void
+    {
+        $relay = FakeRelay::echo();
+        $rpc = new GoridgeRPC($relay);
+
+        $rpc->withServicePrefix('Other');
+        $rpc->call('Service.Echo', 'hi');
+
+        Assert::same($relay->sent[0]->payload, 'Service.Echo"hi"');
+    }
+
     public function testSequenceAdvancesWithEveryCall(): void
     {
         $relay = FakeRelay::echo();

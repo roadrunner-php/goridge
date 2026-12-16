@@ -47,6 +47,35 @@ final class FrameTest
         Assert::equals($restored, $frame);
     }
 
+    public function testPackedHeaderStartsWithVersionAndHeaderSize(): void
+    {
+        $packed = Frame::packFrame(new Frame('hi', [7], Frame::CODEC_JSON));
+
+        # Version 1 in the high half-byte, 3 header words plus 1 option in the low one, then flags and payload length.
+        Assert::same(\substr($packed, 0, 6), "\x14\x08\x02\x00\x00\x00");
+    }
+
+    public function testPayloadIsNotReadAsOptions(): void
+    {
+        $frame = new Frame('payload', [1, 2, 3, 4]);
+        $packed = Frame::packFrame($frame);
+
+        $restored = Frame::initFrame(Frame::readHeader($packed), \substr($packed, 12));
+
+        Assert::same($restored->options, [1, 2, 3, 4]);
+        Assert::same($restored->payload, 'payload');
+    }
+
+    public function testAcceptsAllBitsOfFlagByte(): void
+    {
+        $frame = new Frame('');
+
+        $frame->setFlag(255);
+
+        Assert::same($frame->flags, 255);
+        Assert::true($frame->hasFlag(255));
+    }
+
     public function testNullPayloadIsPackedAsEmpty(): void
     {
         $packed = Frame::packFrame(new Frame(null));

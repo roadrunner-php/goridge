@@ -24,6 +24,7 @@ final class SocketFactoryTest
             //ok
             ['localhost', 66666, SocketType::UNIX],
             ['localhost', 8080, SocketType::TCP],
+            ['localhost', 65535, SocketType::TCP],
         ];
     }
 
