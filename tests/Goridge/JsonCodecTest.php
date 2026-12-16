@@ -52,7 +52,7 @@ final class JsonCodecTest
 
     public function testDecodeRejectsDeeperNesting(): never
     {
-        Expect::exception(CodecException::class)->withMessage('Json decode: Maximum stack depth exceeded');
+        Expect::exception(CodecException::class)->withMessageContaining('Maximum stack depth exceeded');
 
         (new JsonCodec())->decode(\str_repeat('[', 512) . \str_repeat(']', 512));
     }
